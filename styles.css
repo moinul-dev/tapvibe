@@ -175,3 +175,56 @@ img.scan-prev{width:100%;border-radius:18px;max-height:300px;object-fit:contain;
 @keyframes sp{to{transform:rotate(360deg)}}
 
 .pill svg{width:14px;height:14px}
+
+/* ===== TapVibe refresh: photo-first, richer royal/navy palette =====
+   Patterns learned from top digital-card platforms (photo hero, one dominant
+   CTA, soft tinted action tiles, airy spacing) — original TapVibe identity. */
+:root{--blue:#0B46C8;--blue2:#2E7CF6;--sky:#38BDF8;--navy:#050F24;--navy2:#0A1E42;--ink:#081426;--mut:#54678A;--line:#DFE8F5;--bg:#EDF2FA;--r:24px;--sh:0 24px 55px rgba(5,15,36,.16);--sh2:0 10px 30px rgba(5,15,36,.08)}
+body{background:radial-gradient(900px 520px at 110% -10%,rgba(56,189,248,.20),transparent 60%),radial-gradient(760px 480px at -15% 0,rgba(46,124,246,.16),transparent 55%),linear-gradient(180deg,#F4F7FD,var(--bg))}
+h1{letter-spacing:-.035em}
+.btn{border-radius:16px;background:linear-gradient(120deg,#0B46C8,#2E7CF6 70%,#38BDF8 130%);box-shadow:0 14px 30px rgba(11,70,200,.34)}
+.btn:active{transform:scale(.985)}
+.side{background:radial-gradient(420px 300px at 0 -5%,rgba(56,189,248,.35),transparent 60%),linear-gradient(180deg,#050F24,#0A1E42)}
+.side nav button.on{background:linear-gradient(120deg,#0B46C8,#2E7CF6);box-shadow:0 12px 26px rgba(11,70,200,.5)}
+.hero{background:radial-gradient(640px 380px at 88% -25%,rgba(56,189,248,.65),transparent 62%),radial-gradient(520px 340px at -10% 115%,rgba(124,58,237,.38),transparent 60%),linear-gradient(128deg,#050F24,#0B2A66 58%,#0B46C8 125%);border-radius:32px;border:1px solid rgba(255,255,255,.14)}
+.hero h1{font-size:clamp(32px,4.6vw,48px)}
+.quick button{border-radius:20px;background:rgba(255,255,255,.09);backdrop-filter:blur(12px)}
+.tile,.panel,.contact,.stat,.chart{border-color:rgba(11,70,200,.09);box-shadow:0 12px 32px rgba(5,15,36,.07)}
+.tile{border-radius:24px}
+.tile .ic{background:linear-gradient(140deg,#E3EEFF,#CFE6FF);color:#0B46C8}
+.tile:hover .ic{background:linear-gradient(140deg,#0B46C8,#38BDF8);color:#fff}
+.scan-banner{background:linear-gradient(120deg,#fff,#EAF3FF);border-color:#A9CBF7}
+.pills button.on{background:linear-gradient(120deg,#050F24,#0B2A66)}
+.pill-photo{width:24px;height:24px;border-radius:50%;object-fit:cover;vertical-align:-7px;margin-right:7px}
+.photo-edit{display:flex;gap:18px;align-items:center;background:linear-gradient(120deg,#F5F9FF,#EAF3FF);border:1px solid var(--line);border-radius:22px;padding:18px;margin-bottom:20px;flex-wrap:wrap}
+.photo-preview{width:92px;height:92px;flex:0 0 92px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:850;color:#fff;background:linear-gradient(140deg,#2E7CF6,#050F24);box-shadow:0 14px 30px rgba(11,70,200,.3);border:4px solid #fff}
+.photo-preview img{width:100%;height:100%;object-fit:cover;display:block}
+.qr-photo{width:84px;height:84px;border-radius:50%;object-fit:cover;border:4px solid rgba(255,255,255,.85);margin:16px auto 0;display:block;box-shadow:0 16px 36px rgba(0,0,0,.4)}
+/* public card — photo-first hero */
+.pub-wrap{background:radial-gradient(900px 620px at 50% -12%,rgba(56,189,248,.55),transparent 62%),radial-gradient(700px 500px at 110% 110%,rgba(124,58,237,.35),transparent 60%),linear-gradient(180deg,#071A3D,#050F24 70%)}
+.pcard{border-radius:36px;box-shadow:0 40px 90px rgba(0,0,0,.5)}
+.pcard .cover{height:158px;background:radial-gradient(420px 220px at 85% -30%,rgba(56,189,248,.85),transparent 62%),radial-gradient(360px 200px at 5% 0,rgba(124,58,237,.5),transparent 60%),linear-gradient(125deg,#050F24,#0B46C8 65%,#2E7CF6)}
+.pcard .body{padding:0 28px 30px}
+.pcard .ava{width:118px;height:118px;margin:-59px auto 16px;font-size:40px;overflow:hidden;background:linear-gradient(140deg,#2E7CF6,#050F24);box-shadow:0 18px 40px rgba(5,15,36,.28)}
+.pcard .ava img{width:100%;height:100%;object-fit:cover;display:block}
+.pcard h1{font-size:32px}
+.pcard .role{display:inline-block;margin-top:9px;padding:6px 14px;border-radius:999px;background:#EAF3FF;color:#0B46C8;font-size:13.5px}
+.pcard .loc{margin-top:10px}
+.pcard .bio{font-size:15.5px}
+.pacts{gap:10px}
+.pacts a{border-radius:18px;padding:15px 2px;background:linear-gradient(160deg,#F2F7FF,#E4EEFE);color:#0B46C8;border:1px solid rgba(11,70,200,.08);transition:.16s}
+.pacts a:hover{transform:translateY(-2px);background:linear-gradient(160deg,#0B46C8,#2E7CF6);color:#fff}
+.pacts svg{width:23px;height:23px}
+.socials a{transition:.16s}
+.socials a:hover{border-color:#2E7CF6;color:#0B46C8;transform:translateY(-1px)}
+.pbtns .btn{padding:15px 20px;font-size:16px;border-radius:18px}
+.pbtns .btn.ghost{border-width:2px}
+/* dark templates: keep role pill + actions readable */
+.tpl-executive .role,.tpl-luxe .role,.tpl-aurora .role,.tpl-glass .role,.tpl-midnight .role,.tpl-slate .role,.tpl-ember .role{background:rgba(255,255,255,.12)}
+.tpl-bold .role{background:rgba(20,20,20,.1)}
+.tpl-studio .role{background:#FFEAD5}
+.tpl-bento .ava{border-radius:30px}
+.tpl-minimal .role{background:#F1F5F9;color:var(--mut)}
+.bottomnav{background:rgba(5,15,36,.92)}
+:focus-visible{outline:3px solid rgba(56,189,248,.65);outline-offset:2px}
+@media(max-width:640px){.pcard .body{padding:0 20px 26px}.pcard h1{font-size:28px}.photo-edit{gap:14px}}

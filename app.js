@@ -1,5 +1,5 @@
 "use strict";
-/* TapVibe — original digital business card PWA. Data lives in localStorage on this device. */
+/* TapVibe — original digital business card PWA. Local data in localStorage; published cards + exchange leads sync via /api (Cloudflare KV). */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9);
@@ -47,8 +47,8 @@ function seed(){
  return {
   activeId:"c1",
   cards:[
-   {id:"c1",username:"moinul",name:"Moinul Islam",title:"Founder & Web Creator",company:"Moinul Studio",location:"Noakhali, Bangladesh",bio:"I build fast websites, web apps and browser tools for creators and small brands — demo first, then we build it together.",phone:"+8801618043931",email:"",whatsapp:"+8801618043931",website:"https://moinul-studio.pages.dev",template:"Classic",accent:"#0F3D9E",socials:{facebook:"",instagram:"",linkedin:"",youtube:"",github:"https://github.com/moinul-dev",x:""}},
-   {id:"c2",username:"moinul-events",name:"Moinul Islam",title:"Creator — Events Card",company:"TapVibe",location:"Dhaka, Bangladesh",bio:"Tap, scan or open the link — my details save straight to your phone. No app needed on your side.",phone:"+8801618043931",email:"",whatsapp:"+8801618043931",website:"https://tapvibe.pages.dev",template:"Aurora",accent:"#0E7C7B",socials:{facebook:"",instagram:"",linkedin:"",youtube:"",github:"https://github.com/moinul-dev",x:""}}
+   {id:"c1",username:"moinul",name:"Moinul Islam",title:"Founder & Web Creator",company:"Moinul Studio",location:"Noakhali, Bangladesh",bio:"I build fast websites, web apps and browser tools for creators and small brands — demo first, then we build it together.",phone:"+8801618043931",email:"",whatsapp:"+8801618043931",website:"https://moinul-studio.pages.dev",template:"Classic",accent:"#0F3D9E",photo:"",socials:{facebook:"",instagram:"",linkedin:"",youtube:"",github:"https://github.com/moinul-dev",x:""}},
+   {id:"c2",username:"moinul-events",name:"Moinul Islam",title:"Creator — Events Card",company:"TapVibe",location:"Dhaka, Bangladesh",bio:"Tap, scan or open the link — my details save straight to your phone. No app needed on your side.",phone:"+8801618043931",email:"",whatsapp:"+8801618043931",website:"https://tapvibe.pages.dev",template:"Aurora",accent:"#0E7C7B",photo:"",socials:{facebook:"",instagram:"",linkedin:"",youtube:"",github:"https://github.com/moinul-dev",x:""}}
   ],
   contacts:[
    {id:uid(),name:"Farhana Rahman",title:"Brand Designer",company:"Studio Fable",email:"farhana@studiofable.example",phone:"+8801700000001",source:"exchanged",note:"Loved the portfolio demo. Send pricing for a landing page.",followUp:"Friday, 9:00 AM",at:now-1*d},
@@ -72,6 +72,66 @@ addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;
 function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),3200)}
 async function copyText(txt,msg){try{await navigator.clipboard.writeText(txt);toast(msg||"Copied to clipboard")}catch(e){const ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();toast(msg||"Copied to clipboard")}}
 function bump(k){S.analytics[k]=(S.analytics[k]||0)+1;S.analytics.history[6]++;save()}
+/* ---------- cloud sync ---------- */
+const tokenKey=u=>"tapvibe_owner_"+u, syncKey=u=>"tapvibe_sync_"+u;
+const getToken=u=>{try{return localStorage.getItem(tokenKey(u))||""}catch(e){return""}};
+const syncMeta=u=>{try{return JSON.parse(localStorage.getItem(syncKey(u)))||{}}catch(e){return{}}};
+const setSyncMeta=(u,m)=>{try{localStorage.setItem(syncKey(u),JSON.stringify(m))}catch(e){}};
+function ensureToken(u){
+ let t=getToken(u);
+ if(!t){const b=new Uint8Array(32);crypto.getRandomValues(b);t=[...b].map(x=>x.toString(16).padStart(2,"0")).join("");
+  try{localStorage.setItem(tokenKey(u),t)}catch(e){}}
+ return t;
+}
+async function apiFetch(path,opts,timeoutMs){
+ const ctrl=new AbortController();const h=setTimeout(()=>ctrl.abort(),timeoutMs||6000);
+ try{return await fetch(path,Object.assign({},opts,{signal:ctrl.signal}))}finally{clearTimeout(h)}
+}
+async function publishCard(c,opts){
+ opts=opts||{};
+ const token=ensureToken(c.username);
+ try{
+  const res=await apiFetch("/api/cards/"+encodeURIComponent(c.username),{method:"PUT",
+   headers:{"Content-Type":"application/json","X-Owner-Token":token},body:JSON.stringify(c)});
+  const data=await res.json().catch(()=>({}));
+  if(!res.ok)throw new Error(data.error||("Publish failed ("+res.status+")"));
+  setSyncMeta(c.username,{claimed:true,lastSynced:data.updatedAt||new Date().toISOString()});
+  if(!opts.silent)toast(data.firstClaim?"Published — /c/"+c.username+" is now claimed by this device ✓":"Synced — visitors now see your latest card ✓");
+  return true;
+ }catch(e){
+  if(!opts.silent)toast(e.name==="AbortError"?"Publish timed out — check your connection and try again.":(e.message||"Publish failed"));
+  return false;
+ }
+}
+function autoSync(){const c=card();if(syncMeta(c.username).claimed&&getToken(c.username))publishCard(c,{silent:true}).then(ok=>{if(ok&&view==="design")render()})}
+async function fetchCloudCard(u){
+ try{
+  const res=await apiFetch("/api/cards/"+encodeURIComponent(u),{headers:{"Accept":"application/json"}},4000);
+  if(!res.ok)return null;
+  const data=await res.json().catch(()=>null);
+  return data&&data.card&&data.card.name?data.card:null;
+ }catch(e){return null}
+}
+async function pullLeads(announce){
+ let added=0;
+ for(const c of S.cards){
+  const token=getToken(c.username);
+  if(!token||!syncMeta(c.username).claimed)continue;
+  try{
+   const res=await apiFetch("/api/leads/"+encodeURIComponent(c.username),{headers:{"X-Owner-Token":token}},6000);
+   if(!res.ok)continue;
+   const data=await res.json().catch(()=>({}));
+   for(const lead of (data.leads||[])){
+    const dup=S.contacts.some(x=>x.cloudId===lead.id||(lead.phone&&x.phone===lead.phone&&x.name===lead.name&&x.source==="exchanged"));
+    if(dup)continue;
+    S.contacts.unshift({id:uid(),cloudId:lead.id,name:lead.name||"—",title:"",company:lead.company||"",email:lead.email||"",phone:lead.phone||"",source:"exchanged",note:lead.note||"Exchanged details on my TapVibe card.",followUp:"Tomorrow, 10:00 AM",at:Date.parse(lead.at)||Date.now()});
+    added++;
+   }
+  }catch(e){}
+ }
+ if(added){save();if(announce)toast(added+" new exchanged contact"+(added>1?"s":"")+" synced ✓");if(!isPublic())render()}
+ return added;
+}
 function greeting(){const h=new Date().getHours();return h<12?"Good morning":h<17?"Good afternoon":"Good evening"}
 function sourcePill(s){return s==="exchanged"?'<span class="pill green">Exchanged on my card</span>':s==="swap"?'<span class="pill">Card swap</span>':'<span class="pill amber">Scanned</span>'}
 function contactRow(c,full){
@@ -89,7 +149,7 @@ function publicCardHTML(c,preview){
  const wa=(c.whatsapp||"").replace(/[^\d]/g,"");
  return `<div class="pcard tpl-${esc(c.template.toLowerCase())}" style="--accent:${esc(c.accent||"#0F3D9E")}">
   <div class="cover"></div><div class="body">
-  <div class="ava">${esc(initials(c.name))}</div>
+  <div class="ava">${c.photo?`<img src="${esc(c.photo)}" alt="${esc(c.name)} profile photo">`:esc(initials(c.name))}</div>
   <h1>${esc(c.name)}</h1>
   <div class="role">${esc([c.title,c.company].filter(Boolean).join(" · "))}</div>
   ${c.location?`<div class="loc">📍 ${esc(c.location)}</div>`:""}
@@ -124,6 +184,7 @@ function sheetHead(title,sub){return `<div class="sheet-head"><div><h2>${title}<
 function showQR(){
  const c=card(),url=cardUrl(c);bump("qr");
  openModal(`<div class="brand" style="justify-content:center">${LOGO}<b>Tap<span>Vibe</span></b></div>
+ ${c.photo?`<img class="qr-photo" src="${esc(c.photo)}" alt="${esc(c.name)} profile photo">`:""}
  <div class="qr-box">${qrSVG(url)}</div>
  <h2 style="color:#fff;font-size:26px">${esc(c.name)}</h2>
  <p style="color:#C7D9F7;margin:6px 0">${esc([c.title,c.company].filter(Boolean).join(" · "))}</p>
@@ -263,6 +324,11 @@ function teamHTML(){
   ${sec("Devices","device",t.devices,"Add device","addDevice",dv=>`<div class="kv"><span><b>${esc(dv.name)}</b></span><span class="pill green">${esc(dv.status)}</span></div>`)}
  </div></section>`;
 }
+function syncStatusText(c){
+ const m=syncMeta(c.username);
+ if(m.claimed)return "✅ Published — visitors opening "+esc(cardUrl(c).replace(/^https?:\/\//,""))+" see this card."+(m.lastSynced?" Last synced "+esc(new Date(m.lastSynced).toLocaleString())+".":"")+" Saving edits auto-syncs.";
+ return "⚠️ Not published yet — visitors only see the starter card. Tap Publish once to claim /c/"+esc(c.username)+" and push your real card to everyone.";
+}
 function designHTML(){
  const c=card();
  const f=(id,label,val,type)=>`<div class="field"><label>${label}</label><input id="f_${id}" type="${type||"text"}" value="${esc(val||"")}"></div>`;
@@ -270,9 +336,20 @@ function designHTML(){
  <p class="sub">Switch templates anytime — your link and QR code stay exactly the same.</p>
  <section class="section" style="margin-top:24px"><div class="sec-head"><h2>My Cards</h2>
  <div class="toolbar"><button class="btn soft sm" id="newCard">${icon("plus")} New card</button><button class="btn ghost sm" id="dupCard">${icon("copy")} Duplicate</button></div></div>
- <div class="pills">${S.cards.map(x=>`<button data-switch-card="${x.id}" class="${x.id===S.activeId?"on":""}">${esc(x.name)} · /c/${esc(x.username)}</button>`).join("")}</div></section>
+ <div class="pills">${S.cards.map(x=>`<button data-switch-card="${x.id}" class="${x.id===S.activeId?"on":""}">${x.photo?`<img class="pill-photo" src="${esc(x.photo)}" alt="">`:""}${esc(x.name)} · /c/${esc(x.username)}</button>`).join("")}</div></section>
  <section class="section"><div class="grid" style="grid-template-columns:1.1fr .9fr" id="designGrid">
   <div class="panel"><h3 style="margin-bottom:16px">Card details</h3>
+   <div class="photo-edit">
+    <div class="photo-preview">${c.photo?`<img src="${esc(c.photo)}" alt="Your profile photo">`:esc(initials(c.name))}</div>
+    <div class="grow"><b>Profile photo</b>
+     <p class="sub small">Shows on your public card, dashboard and QR screen. Square-cropped and compressed on your device, then synced when you publish.</p>
+     <div class="toolbar" style="margin-top:11px">
+      <button class="btn soft sm" id="photoBtn">${icon("plus")} ${c.photo?"Change photo":"Add photo"}</button>
+      ${c.photo?`<button class="btn danger sm" id="photoRemove">${icon("trash")} Remove</button>`:""}
+     </div>
+     <input type="file" id="photoFile" accept="image/*" hidden>
+    </div>
+   </div>
    <div class="grid2">${f("name","Full name *",c.name)}${f("username","Username (your link) *",c.username)}</div>
    <div class="grid2">${f("title","Job title",c.title)}${f("company","Company",c.company)}</div>
    <div class="grid2">${f("location","Location",c.location)}${f("phone","Phone",c.phone,"tel")}</div>
@@ -284,7 +361,20 @@ function designHTML(){
    <div class="grid2">${f("youtube","YouTube URL",c.socials.youtube,"url")}<div class="field"><label>Accent colour</label><input id="f_accent" type="color" value="${esc(c.accent||"#0F3D9E")}" style="height:48px;padding:6px"></div></div>
    <div class="toolbar"><button class="btn" id="saveCard">${icon("check")} Save card</button>
    ${S.cards.length>1?`<button class="btn danger" id="delCard">${icon("trash")} Delete this card</button>`:""}</div>
-   <p class="notice" style="margin-top:12px">Your public link: <b>${esc(cardUrl(c))}</b> — it never changes when you switch templates.</p></div>
+   <p class="notice" style="margin-top:12px">Your public link: <b>${esc(cardUrl(c))}</b> — it never changes when you switch templates.</p>
+   <div style="border-top:1px solid #E3EBFA;margin-top:18px;padding-top:16px">
+    <h3 style="margin-bottom:6px">☁️ Cloud sync</h3>
+    <p class="sub small" id="syncStatus">${syncStatusText(c)}</p>
+    <div class="toolbar" style="margin-top:12px">
+     <button class="btn" id="publishBtn">${icon("share")} Publish to cloud / Sync now</button>
+     <button class="btn ghost" id="copyKeyBtn">${icon("copy")} Copy owner key</button>
+    </div>
+    <div class="grid2" style="margin-top:14px">
+     <div class="field" style="margin:0"><label>Restore owner key (from another device)</label><input id="restoreKey" placeholder="Paste owner key" autocomplete="off"></div>
+     <div class="field" style="margin:0"><label>&nbsp;</label><button class="btn soft block" id="restoreKeyBtn">Restore key</button></div>
+    </div>
+    <p class="notice" style="margin-top:12px">First publish <b>claims</b> /c/${esc(c.username)} for this device — do it once so nobody else can take the username. Your owner key lives only on this device: copy and keep it safe, because clearing browser data without it loses edit access to this username.</p>
+   </div></div>
   <div><div class="card-preview" id="livePreview">${publicCardHTML(c,true)}</div></div>
  </div></section>
  <section class="section"><div class="sec-head"><div><h2>Choose your template</h2><p class="sub small">Twelve original designs, from classic to ember.</p></div></div>
@@ -292,6 +382,24 @@ function designHTML(){
  <style>@media(max-width:900px){#designGrid{grid-template-columns:1fr!important}}</style>`;
 }
 
+/* ---------- profile photo ---------- */
+async function processPhoto(file){
+ if(!file||!/^image\//.test(file.type)){toast("Please choose an image file");return}
+ try{
+  toast("Preparing your photo…");
+  const bmp=await createImageBitmap(file).catch(()=>null);
+  let img=bmp;
+  if(!img){img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(file)})}
+  const side=Math.min(img.width,img.height),sx=(img.width-side)/2,sy=(img.height-side)/2;
+  const cv=document.createElement("canvas");cv.width=cv.height=400;
+  cv.getContext("2d").drawImage(img,sx,sy,side,side,0,0,400,400);
+  let data=cv.toDataURL("image/jpeg",0.85);
+  for(const q of [0.7,0.55,0.42]){if(data.length<110000)break;data=cv.toDataURL("image/jpeg",q)}
+  card().photo=data;save();render();
+  toast("Profile photo updated ✓"+(syncMeta(card().username).claimed?" Syncing to cloud…":" Publish to show it to visitors."));
+  autoSync();
+ }catch(e){toast("Couldn't read that photo — try another image")}
+}
 /* ---------- forms & actions ---------- */
 function contactForm(existing,prefill){
  const c=existing||Object.assign({name:"",title:"",company:"",email:"",phone:"",note:"",followUp:"",source:"swap"},prefill||{});
@@ -319,14 +427,32 @@ function exchangeForm(c){
  <div class="field"><label>Phone</label><input id="ex_phone" type="tel"></div></div>
  <div class="field"><label>Company</label><input id="ex_company"></div>
  <div class="field"><label>Message</label><textarea id="ex_note" rows="2" placeholder="Great meeting you…"></textarea></div>
+ <input id="ex_hp" name="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
  <label class="check"><input type="checkbox" id="ex_consent"><span>I agree to share these details with ${esc(c.name)} so they can follow up with me.</span></label>
  <button class="btn block" id="ex_send">${icon("share")} Send my details</button>`);
- $("#ex_send").onclick=()=>{
+ $("#ex_send").onclick=async()=>{
   const name=$("#ex_name").value.trim();
   if(!name){toast("Please add your name");return}
   if(!$("#ex_consent").checked){toast("Please tick the consent box first");return}
-  S.contacts.unshift({id:uid(),name,title:"",company:$("#ex_company").value.trim(),email:$("#ex_email").value.trim(),phone:$("#ex_phone").value.trim(),source:"exchanged",note:$("#ex_note").value.trim()||"Exchanged details on my TapVibe card.",followUp:"Tomorrow, 10:00 AM",at:Date.now()});
-  bump("exchanges");save();closeModal();toast("Details sent — "+c.name.split(" ")[0]+" can now follow up ✓");if(!isPublic())render();
+  const lead={name,email:$("#ex_email").value.trim(),phone:$("#ex_phone").value.trim(),company:$("#ex_company").value.trim(),note:$("#ex_note").value.trim(),consent:true,hp:$("#ex_hp").value};
+  if(!lead.email&&!lead.phone){toast("Please add an email or phone number");return}
+  const btn=$("#ex_send");btn.disabled=true;btn.textContent="Sending…";
+  const isOwner=!!getToken(c.username);
+  let cloudOk=false,cloudErr="";
+  try{
+   const res=await apiFetch("/api/leads/"+encodeURIComponent(c.username),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(lead)},6000);
+   const data=await res.json().catch(()=>({}));
+   cloudOk=res.ok;cloudErr=data.error||"";
+  }catch(e){cloudErr="network"}
+  if(isOwner){
+   S.contacts.unshift({id:uid(),name,title:"",company:lead.company,email:lead.email,phone:lead.phone,source:"exchanged",note:lead.note||"Exchanged details on my TapVibe card.",followUp:"Tomorrow, 10:00 AM",at:Date.now()});
+   save();
+  }
+  bump("exchanges");closeModal();
+  if(cloudOk)toast("Details sent — "+c.name.split(" ")[0]+" can now follow up ✓");
+  else if(isOwner)toast("Saved on this device, but cloud send failed — check connection.");
+  else toast("Couldn't send just now"+(cloudErr&&cloudErr!=="network"?": "+cloudErr:" — check your connection and try again."));
+  if(!isPublic())render();
  };
 }
 function exportCSV(){
@@ -383,6 +509,15 @@ function renderPublic(){
  const uname=publicUsername();
  const c=S.cards.find(x=>x.username.toLowerCase()===String(uname).toLowerCase())||card();
  bump("views");
+ /* cloud card wins when reachable — visitors see the owner's latest publish */
+ fetchCloudCard(uname).then(cloud=>{
+  if(!cloud||!isPublic()||publicUsername()!==uname)return;
+  const wrap=$(".pub-wrap");if(!wrap)return;
+  const merged=Object.assign({},c,cloud,{id:c.id,socials:Object.assign({},c.socials,cloud.socials)});
+  const holder=document.createElement("div");holder.innerHTML=publicCardHTML(merged,false);
+  const old=wrap.querySelector(".pcard");if(old)old.replaceWith(holder.firstElementChild);
+  bindPublic(merged);
+ });
  $("#app").innerHTML=`<div class="pub-wrap">
   <div class="pub-top"><a class="brand" href="/">${LOGO}<b>Tap<span>Vibe</span></b></a><a class="pill" href="/" style="background:rgba(255,255,255,.14);color:#fff">Get your own card</a></div>
   ${publicCardHTML(c,false)}
@@ -422,7 +557,19 @@ function bind(){
  $$("[data-edit-contact]").forEach(b=>b.onclick=()=>contactForm(S.contacts.find(c=>c.id===b.dataset.editContact)));
  $$("[data-del-contact]").forEach(b=>b.onclick=()=>{const c=S.contacts.find(x=>x.id===b.dataset.delContact);if(confirm("Delete "+c.name+" from contacts?")){S.contacts=S.contacts.filter(x=>x.id!==c.id);save();render();toast("Contact deleted")}});
  /* design */
- $$("[data-template]").forEach(b=>b.onclick=()=>{card().template=b.dataset.template;save();render();toast(b.dataset.template+" template applied — link & QR unchanged ✓")});
+ $$("[data-template]").forEach(b=>b.onclick=()=>{card().template=b.dataset.template;save();render();toast(b.dataset.template+" template applied — link & QR unchanged ✓");autoSync()});
+ on("#photoBtn",()=>$("#photoFile").click());
+ const pf=$("#photoFile");if(pf)pf.onchange=()=>{const f=pf.files[0];pf.value="";if(f)processPhoto(f)};
+ on("#photoRemove",()=>{card().photo="";save();render();toast("Profile photo removed");autoSync()});
+ on("#publishBtn",async()=>{const btn=$("#publishBtn");btn.disabled=true;btn.textContent="Publishing…";const ok=await publishCard(card());if(ok)pullLeads(true);render()});
+ on("#copyKeyBtn",()=>copyText(ensureToken(card().username),"Owner key copied — keep it somewhere safe 🔑"));
+ on("#restoreKeyBtn",()=>{
+  const v=$("#restoreKey").value.trim();
+  if(v.length<16){toast("Paste a valid owner key first");return}
+  try{localStorage.setItem(tokenKey(card().username),v)}catch(e){}
+  setSyncMeta(card().username,{claimed:true,lastSynced:syncMeta(card().username).lastSynced||null});
+  toast("Owner key restored — tap Publish to verify and sync ✓");render();
+ });
  $$("[data-switch-card]").forEach(b=>b.onclick=()=>{S.activeId=b.dataset.switchCard;save();render();toast("Active card switched")});
  on("#newCard",()=>{const c=JSON.parse(JSON.stringify(card()));c.id=uid();c.username=card().username+"-"+uid().slice(0,4);c.name=card().name;S.cards.push(c);S.activeId=c.id;save();render();toast("New card created — edit its details below")});
  on("#dupCard",()=>{const c=JSON.parse(JSON.stringify(card()));c.id=uid();c.username=card().username+"-copy";S.cards.push(c);S.activeId=c.id;save();render();toast("Card duplicated")});
@@ -436,7 +583,7 @@ function bind(){
   ["name","title","company","location","phone","email","whatsapp","website","bio"].forEach(k=>c[k]=$("#f_"+k).value.trim());
   c.username=username;c.accent=$("#f_accent").value;
   ["github","linkedin","facebook","instagram","youtube"].forEach(k=>c.socials[k]=$("#f_"+k).value.trim());
-  save();render();toast("Card saved — your link is "+cardUrl(c).replace(/^https?:\/\//,""));
+  save();render();toast("Card saved — your link is "+cardUrl(c).replace(/^https?:\/\//,""));autoSync();
  });
  /* team */
  on("#inviteBtn",()=>{
@@ -459,5 +606,6 @@ function bind(){
 $("#scanFile").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";if(f)scanImage(f)});
 addEventListener("hashchange",render);
 render();
+if(!isPublic())pullLeads(true);
 setTimeout(()=>$("#splash").classList.add("hide"),650);
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("/sw.js").catch(()=>{});

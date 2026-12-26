@@ -13,7 +13,8 @@ TapVibe is a free, installable digital business card web app (PWA). Share your c
 - **Home dashboard** — greeting, contact search, live card preview, Copy Link / Open Public Card / Show QR / Edit Card, action grid, recent contacts and follow-up banner. Mobile bottom navigation with a floating QR button; desktop sidebar.
 - **Offline QR code** — generated on-device with a bundled MIT-licensed QR library (`qr-lib.js`), so the full-screen QR works with no signal. Web Share API with copy-link fallback.
 - **NFC sharing** — Web NFC write support on compatible Android Chrome; honest unsupported message elsewhere.
-- **Public card at `/c/username`** — opens in any browser, no install needed. Call, Email, WhatsApp, Website and Map buttons, social links, real `.vcf` vCard download, and an Exchange Contact form with a consent checkbox that saves the lead to your contacts.
+- **Public card at `/c/username`** — opens in any browser, no install needed. Call, Email, WhatsApp, Website and Map buttons, social links, real `.vcf` vCard download, and an Exchange Contact form with a consent checkbox that sends the lead to the card owner through cloud sync.
+- **Profile photo** — add/change/remove in Design; square-cropped and compressed on-device (~400×400 JPEG), shown on the public card, dashboard, My Cards and QR screen, and synced to visitors when you publish. Initials avatar fallback when no photo is set.
 - **12 original templates** — Classic, Executive, Luxe, Aurora, Bold, Glass, Bento, Minimal, Midnight, Slate, Studio, Ember. Switch anytime; link and QR never change.
 - **Paper-card scanner** — camera capture or image upload with on-device OCR (Tesseract.js, lazy-loaded from CDN on first scan). Extracted name/email/phone/company are shown in an editable form before saving; if OCR fails you get honest manual entry, never fake data.
 - **Contacts CRM** — counter, search, source filters (exchanged / card swaps / scanned), add/edit/delete, real CSV export, Event Mode toggle, follow-up notes and reminder tags.
@@ -24,7 +25,7 @@ TapVibe is a free, installable digital business card web app (PWA). Share your c
 
 ## Tech stack ($0 free tier)
 
-Vanilla HTML/CSS/JavaScript, no build step, no paid APIs. Data persists in `localStorage` on the device (IndexedDB is not used). Hosted free on Cloudflare Pages.
+Vanilla HTML/CSS/JavaScript, no build step, no paid APIs. Dashboard data persists in `localStorage` on the device (IndexedDB is not used); published cards and exchange leads sync through a Cloudflare Pages `_worker.js` + free KV namespace. Hosted free on Cloudflare Pages.
 
 ## Run locally
 
@@ -40,17 +41,19 @@ Open `http://localhost:8000`. Note: `/c/username` routing uses the `_redirects` 
 2. Cloudflare dashboard → Workers & Pages → Create → Pages → connect the repo (no build command, output directory `/`), **or** drag-and-drop the folder as a direct upload.
 3. Your site goes live at `https://<project>.pages.dev`.
 
-## Optional cloud sync (Cloudflare Worker + KV, free tier)
+## Cloud sync (live, Cloudflare Pages `_worker.js` + KV free tier)
 
-The app works fully without a backend. For cross-device public cards, `worker/` contains a ready-to-deploy Worker:
+Cloud sync is **on** at https://tapvibe.pages.dev — no extra setup:
 
-```bash
-cd worker
-npx wrangler kv namespace create TAPVIBE_KV   # paste the id into wrangler.toml
-npx wrangler deploy
-```
+- **Publish / claim:** In the app, open **Design → Cloud sync → Publish to cloud**. The first publish *claims* your username (e.g. `/c/moinul`) for that device: the app generates a random owner key, keeps it in that device's `localStorage`, and the server stores only its SHA-256 hash in KV. After claiming, saving edits auto-syncs, and **any visitor** opening your public link on any device sees the latest published card.
+- **Exchange leads:** A visitor's Exchange Contact submission (consent required) is stored in KV; the owner's app pulls new leads into Contacts on load and on Sync.
+- **Owner key:** Use **Copy owner key** and keep it somewhere safe. To publish from another device, paste it under **Restore owner key**. There are no accounts and no recovery in v1 — if you clear browser data *and* lose the key, that username can't be edited anymore.
+- Until a username is claimed, the public page shows a starter card (built-in defaults for `moinul` / `moinul-events`), so claim yours promptly — before that, in theory someone else could claim it first.
+- Limits: KV is eventually consistent (a publish may take a few seconds to appear everywhere); the newest 200 leads per card are kept.
 
-Endpoints: `GET /api/cards/:username` and `PUT /api/cards/:username` (validated JSON).
+API (same-origin): `GET /api/cards/:username`, `PUT /api/cards/:username` (header `X-Owner-Token`), `POST /api/leads/:username`, `GET /api/leads/:username` (owner token). Card fields are validated/sanitized server-side; unknown fields are stripped.
+
+Self-hosting: deploy the folder to Cloudflare Pages with a KV namespace bound as `TAPVIBE_KV` (the root `_worker.js` is the deployed worker; `worker/wrangler.toml` points at it for standalone use).
 
 ## Wrap as an Android app (free)
 

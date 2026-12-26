@@ -1,7 +1,9 @@
 name = "tapvibe-api"
-main = "worker.js"
+main = "../_worker.js"
 compatibility_date = "2026-12-01"
 
+# Standalone use only — on Cloudflare Pages the root _worker.js is deployed
+# automatically and TAPVIBE_KV is bound in the Pages project settings.
 # Create the free KV namespace, then paste its id below:
 #   npx wrangler kv namespace create TAPVIBE_KV
 [[kv_namespaces]]
