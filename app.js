@@ -333,12 +333,12 @@ function designHTML(){
  const c=card();
  const f=(id,label,val,type)=>`<div class="field"><label>${label}</label><input id="f_${id}" type="${type||"text"}" value="${esc(val||"")}"></div>`;
  return `<div class="eyebrow">Design & details</div><h1 style="margin-top:6px">Make it unmistakably yours</h1>
- <p class="sub">Switch templates anytime — your link and QR code stay exactly the same.</p>
- <section class="section" style="margin-top:24px"><div class="sec-head"><h2>My Cards</h2>
+ <p class="sub">Switch templates anytime — your link and QR code stay exactly the same. The live preview stays on screen while you scroll.</p>
+ <div class="design-layout"><div class="design-controls">
+ <section class="section" style="margin-top:18px"><div class="sec-head"><h2>My Cards</h2>
  <div class="toolbar"><button class="btn soft sm" id="newCard">${icon("plus")} New card</button><button class="btn ghost sm" id="dupCard">${icon("copy")} Duplicate</button></div></div>
  <div class="pills">${S.cards.map(x=>`<button data-switch-card="${x.id}" class="${x.id===S.activeId?"on":""}">${x.photo?`<img class="pill-photo" src="${esc(x.photo)}" alt="">`:""}${esc(x.name)} · /c/${esc(x.username)}</button>`).join("")}</div></section>
- <section class="section"><div class="grid" style="grid-template-columns:1.1fr .9fr" id="designGrid">
-  <div class="panel"><h3 style="margin-bottom:16px">Card details</h3>
+ <section class="section"><div class="panel"><h3 style="margin-bottom:16px">Card details</h3>
    <div class="photo-edit">
     <div class="photo-preview">${c.photo?`<img src="${esc(c.photo)}" alt="Your profile photo">`:esc(initials(c.name))}</div>
     <div class="grow"><b>Profile photo</b>
@@ -374,12 +374,14 @@ function designHTML(){
      <div class="field" style="margin:0"><label>&nbsp;</label><button class="btn soft block" id="restoreKeyBtn">Restore key</button></div>
     </div>
     <p class="notice" style="margin-top:12px">First publish <b>claims</b> /c/${esc(c.username)} for this device — do it once so nobody else can take the username. Your owner key lives only on this device: copy and keep it safe, because clearing browser data without it loses edit access to this username.</p>
-   </div></div>
-  <div><div class="card-preview" id="livePreview">${publicCardHTML(c,true)}</div></div>
- </div></section>
- <section class="section"><div class="sec-head"><div><h2>Choose your template</h2><p class="sub small">Twelve original designs, from classic to ember.</p></div></div>
+   </div></div></section>
+ <section class="section"><div class="sec-head"><div><h2>Choose your template</h2><p class="sub small">Twelve original designs, from classic to ember. Tap one — the preview updates instantly.</p></div></div>
  <div class="tpl-grid">${TEMPLATES.map(t=>`<button class="tpl-pick ${c.template===t?"on":""}" data-template="${t}"><span class="mini mini-${t.toLowerCase()}"><i></i><em></em><em></em></span><b>${t}${c.template===t?" ✓":""}</b></button>`).join("")}</div></section>
- <style>@media(max-width:900px){#designGrid{grid-template-columns:1fr!important}}</style>`;
+ </div>
+ <aside class="design-preview" id="designPreview" aria-label="Live card preview">
+  <div class="preview-head"><span>👁 Live preview</span><button class="preview-toggle" id="previewToggle" aria-expanded="true">Hide</button></div>
+  <div class="card-preview" id="livePreview">${publicCardHTML(c,true)}</div>
+ </aside></div>`;
 }
 
 /* ---------- profile photo ---------- */
@@ -557,7 +559,8 @@ function bind(){
  $$("[data-edit-contact]").forEach(b=>b.onclick=()=>contactForm(S.contacts.find(c=>c.id===b.dataset.editContact)));
  $$("[data-del-contact]").forEach(b=>b.onclick=()=>{const c=S.contacts.find(x=>x.id===b.dataset.delContact);if(confirm("Delete "+c.name+" from contacts?")){S.contacts=S.contacts.filter(x=>x.id!==c.id);save();render();toast("Contact deleted")}});
  /* design */
- $$("[data-template]").forEach(b=>b.onclick=()=>{card().template=b.dataset.template;save();render();toast(b.dataset.template+" template applied — link & QR unchanged ✓");autoSync()});
+ $$("[data-template]").forEach(b=>b.onclick=()=>{const y=scrollY;card().template=b.dataset.template;save();render();scrollTo(0,y);toast(b.dataset.template+" template applied — link & QR unchanged ✓");autoSync()});
+ on("#previewToggle",()=>{const a=$("#designPreview"),btn=$("#previewToggle");const hid=a.classList.toggle("collapsed");btn.textContent=hid?"Show":"Hide";btn.setAttribute("aria-expanded",String(!hid))});
  on("#photoBtn",()=>$("#photoFile").click());
  const pf=$("#photoFile");if(pf)pf.onchange=()=>{const f=pf.files[0];pf.value="";if(f)processPhoto(f)};
  on("#photoRemove",()=>{card().photo="";save();render();toast("Profile photo removed");autoSync()});
@@ -575,7 +578,9 @@ function bind(){
  on("#dupCard",()=>{const c=JSON.parse(JSON.stringify(card()));c.id=uid();c.username=card().username+"-copy";S.cards.push(c);S.activeId=c.id;save();render();toast("Card duplicated")});
  on("#delCard",()=>{if(S.cards.length<2)return;if(confirm("Delete this card? Its link will stop matching.")){S.cards=S.cards.filter(x=>x.id!==S.activeId);S.activeId=S.cards[0].id;save();render();toast("Card deleted")}});
  const liveIds=["name","username","title","company","location","phone","email","whatsapp","website","bio"];
- liveIds.forEach(id=>{const el=$("#f_"+id);if(el)el.oninput=()=>{const draft=JSON.parse(JSON.stringify(card()));liveIds.forEach(k=>{const e=$("#f_"+k);if(e)draft[k]=e.value});$("#livePreview").innerHTML=publicCardHTML(draft,true);bindPublic(card())}});
+ const paintPreview=()=>{const draft=JSON.parse(JSON.stringify(card()));liveIds.forEach(k=>{const e=$("#f_"+k);if(e)draft[k]=e.value});const ac=$("#f_accent");if(ac)draft.accent=ac.value;const lp=$("#livePreview");if(lp)lp.innerHTML=publicCardHTML(draft,true);bindPublic(card())};
+ liveIds.forEach(id=>{const el=$("#f_"+id);if(el)el.oninput=paintPreview});
+ const acEl=$("#f_accent");if(acEl){acEl.oninput=paintPreview;acEl.onchange=paintPreview}
  on("#saveCard",()=>{
   const c=card(),name=$("#f_name").value.trim(),username=$("#f_username").value.trim().toLowerCase().replace(/[^a-z0-9-]/g,"");
   if(!name||!username){toast("Name and username are required");return}
