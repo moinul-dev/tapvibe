@@ -149,10 +149,11 @@ button.tile:hover,a.tile:hover{transform:translateY(-3px);border-color:#C6D8F5}
 .tpl-studio{background:#FFF7ED;color:#431407}.tpl-studio .cover{background:linear-gradient(125deg,#F97316,#DB2777)}.tpl-studio .role{color:#DB2777}.tpl-studio .bio{color:#7C4A2D}.tpl-studio .pacts a{background:#FFEAD5;color:#C2410C}.tpl-studio .socials a{border-color:#F5C99B}.tpl-studio .ava{background:linear-gradient(140deg,#F97316,#DB2777);border-color:#FFF7ED}
 .tpl-ember{background:linear-gradient(165deg,#2A0E0E,#571C14 55%,#8A2B12);color:#FFF1E6}.tpl-ember .cover{background:radial-gradient(440px 230px at 50% 0,rgba(255,138,61,.75),transparent)}.tpl-ember .role{color:#FFB27D}.tpl-ember .bio{color:#F3D3BE}.tpl-ember .loc{color:#C99B82}.tpl-ember .pacts a{background:rgba(255,178,125,.15);color:#FFC79E}.tpl-ember .socials a{border-color:rgba(255,178,125,.4);color:#FFF1E6}.tpl-ember .ava{background:linear-gradient(140deg,#FF8A3D,#C2410C);border-color:#3A1408}
 .tpl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
-.tpl-pick{border:2.5px solid transparent;border-radius:20px;padding:6px;background:#fff;box-shadow:var(--sh2);text-align:left}
+.tpl-pick{display:block;width:100%;min-width:0;overflow:hidden;border:2.5px solid transparent;border-radius:20px;padding:6px;background:#fff;box-shadow:var(--sh2);text-align:left;color:var(--ink)}
 .tpl-pick.on{border-color:var(--blue2)}
-.tpl-pick .mini{height:104px;border-radius:15px;position:relative;overflow:hidden}
-.tpl-pick b{display:block;padding:10px 6px 4px;font-size:14.5px}
+.tpl-pick .mini{display:block;height:104px;border-radius:15px;position:relative;overflow:hidden}
+.tpl-pick b{display:block;padding:10px 6px 4px;font-size:14.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-bold i,.mini-bold em,.mini-bento i,.mini-bento em,.mini-minimal i,.mini-minimal em{background:rgba(14,27,51,.55)!important}
 .tpl-pick .mini i{position:absolute;left:14px;bottom:14px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.9)}
 .tpl-pick .mini em{position:absolute;left:58px;bottom:30px;width:64px;height:9px;border-radius:99px;background:rgba(255,255,255,.85)}
 .tpl-pick .mini em+em{bottom:15px;width:44px;opacity:.65}
