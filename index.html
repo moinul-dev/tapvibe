@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TapVibe — Your Card, One Tap Away</title>
+<meta name="description" content="TapVibe is a free digital business card app: share by QR code, NFC tap or link, scan paper cards, manage contacts and follow up — no app needed for the person you meet.">
+<meta name="theme-color" content="#07142B">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="TapVibe — Smart Digital Business Card">
+<meta property="og:description" content="Your card, one tap away. QR, NFC and link sharing with 12 templates, paper-card scanning and a contacts CRM.">
+<meta property="og:image" content="https://tapvibe.pages.dev/og-image.png">
+<meta property="og:url" content="https://tapvibe.pages.dev/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div id="splash" aria-hidden="true"><div class="splash-logo" id="splashLogo"></div><div class="splash-name">Tap<span>Vibe</span></div><div class="splash-tag">Your Card, One Tap Away.</div></div>
+<div id="app"></div>
+<div id="modalRoot"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="scanFile" accept="image/*" capture="environment" hidden>
+<script src="/qr-lib.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
