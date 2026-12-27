@@ -2,7 +2,7 @@
 
 **Your Card, One Tap Away.**
 
-Live demo: **https://tapvibe.pages.dev** · Public card example: **https://tapvibe.pages.dev/c/moinul**
+Live demo: **https://tapvibe.moinulstudio.xyz** · Public card example: **https://tapvibe.moinulstudio.xyz/c/moinul**
 
 TapVibe is a free, installable digital business card web app (PWA). Share your card by QR code, NFC tap or link — the person you meet needs no app; your card opens in any browser.
 
@@ -43,7 +43,7 @@ Open `http://localhost:8000`. Note: `/c/username` routing uses the `_redirects` 
 
 ## Cloud sync (live, Cloudflare Pages `_worker.js` + KV free tier)
 
-Cloud sync is **on** at https://tapvibe.pages.dev — no extra setup:
+Cloud sync is **on** at https://tapvibe.moinulstudio.xyz — no extra setup:
 
 - **Publish / claim:** In the app, open **Design → Cloud sync → Publish to cloud**. The first publish *claims* your username (e.g. `/c/moinul`) for that device: the app generates a random owner key, keeps it in that device's `localStorage`, and the server stores only its SHA-256 hash in KV. After claiming, saving edits auto-syncs, and **any visitor** opening your public link on any device sees the latest published card.
 - **Exchange leads:** A visitor's Exchange Contact submission (consent required) is stored in KV; the owner's app pulls new leads into Contacts on load and on Sync.
@@ -57,7 +57,7 @@ Self-hosting: deploy the folder to Cloudflare Pages with a KV namespace bound as
 
 ## Wrap as an Android app (free)
 
-- **PWABuilder (easiest):** go to [pwabuilder.com](https://www.pwabuilder.com), enter `https://tapvibe.pages.dev`, and download the signed Android package (TWA) for Play Store upload.
+- **PWABuilder (easiest):** go to [pwabuilder.com](https://www.pwabuilder.com), enter `https://tapvibe.moinulstudio.xyz`, and download the signed Android package (TWA) for Play Store upload.
 - **Capacitor:** `capacitor.config.json` is included. Run `npm i @capacitor/core @capacitor/cli @capacitor/android`, then `npx cap add android` and open the project in Android Studio.
 
 Play Store publishing itself needs a one-time Google Play developer account ($25) — everything else here is $0.
@@ -66,4 +66,4 @@ Play Store publishing itself needs a one-time Google Play developer account ($25
 
 All branding, logo, copy, design and code are original. Demo contacts are fictional; demo analytics history is seeded and labelled in the app. Third-party licenses: see [LICENSES.md](LICENSES.md).
 
-Built by [Moinul Islam](https://moinul-studio.pages.dev) · Moinul Studio.
+Built by [Moinul Islam](https://moinulstudio.xyz) · Moinul Studio.
