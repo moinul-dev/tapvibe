@@ -47,8 +47,8 @@ function seed(){
  return {
   activeId:"c1",
   cards:[
-   {id:"c1",username:"moinul",name:"Moinul Islam",title:"Founder & Web Creator",company:"Moinul Studio",location:"Noakhali, Bangladesh",bio:"I build fast websites, web apps and browser tools for creators and small brands — demo first, then we build it together.",phone:"+8801618043931",email:"",whatsapp:"+8801618043931",website:"https://moinul-studio.pages.dev",template:"Classic",accent:"#0F3D9E",photo:"",socials:{facebook:"",instagram:"",linkedin:"",youtube:"",github:"https://github.com/moinul-dev",x:""}},
-   {id:"c2",username:"moinul-events",name:"Moinul Islam",title:"Creator — Events Card",company:"TapVibe",location:"Dhaka, Bangladesh",bio:"Tap, scan or open the link — my details save straight to your phone. No app needed on your side.",phone:"+8801618043931",email:"",whatsapp:"+8801618043931",website:"https://tapvibe.pages.dev",template:"Aurora",accent:"#0E7C7B",photo:"",socials:{facebook:"",instagram:"",linkedin:"",youtube:"",github:"https://github.com/moinul-dev",x:""}}
+   {id:"c1",username:"moinul",name:"Moinul Islam",title:"Founder & Web Creator",company:"Moinul Studio",location:"Noakhali, Bangladesh",bio:"I build fast websites, web apps and browser tools for creators and small brands — demo first, then we build it together.",phone:"+8801618043931",email:"",whatsapp:"+8801618043931",website:"https://moinulstudio.xyz",template:"Classic",accent:"#0F3D9E",photo:"",socials:{facebook:"",instagram:"",linkedin:"",youtube:"",github:"https://github.com/moinul-dev",x:""}},
+   {id:"c2",username:"moinul-events",name:"Moinul Islam",title:"Creator — Events Card",company:"TapVibe",location:"Dhaka, Bangladesh",bio:"Tap, scan or open the link — my details save straight to your phone. No app needed on your side.",phone:"+8801618043931",email:"",whatsapp:"+8801618043931",website:"https://tapvibe.moinulstudio.xyz",template:"Aurora",accent:"#0E7C7B",photo:"",socials:{facebook:"",instagram:"",linkedin:"",youtube:"",github:"https://github.com/moinul-dev",x:""}}
   ],
   contacts:[
    {id:uid(),name:"Farhana Rahman",title:"Brand Designer",company:"Studio Fable",email:"farhana@studiofable.example",phone:"+8801700000001",source:"exchanged",note:"Loved the portfolio demo. Send pricing for a landing page.",followUp:"Friday, 9:00 AM",at:now-1*d},
@@ -58,7 +58,7 @@ function seed(){
   ],
   analytics:{views:1284,clicks:412,qr:236,vcf:158,exchanges:47,history:[86,112,98,141,126,168,154]},
   eventMode:false,
-  team:{name:"Moinul Studio",plan:"Free workspace",seats:3,seatLimit:5,leadSharing:true,inviteCode:"",members:[{id:uid(),name:"Moinul Islam",role:"Owner"},{id:uid(),name:"Farhana Rahman",role:"Designer"},{id:uid(),name:"Daniel Osei",role:"Creator"}],offices:[{id:uid(),name:"Noakhali HQ",city:"Noakhali, Bangladesh"}],events:[{id:uid(),name:"Creator Meetup — Dhaka",when:"Next Friday"}],devices:[{id:uid(),name:"TapVibe NFC Card 01",status:"Ready"}],settings:{company:"Moinul Studio",website:"https://moinul-studio.pages.dev",supportEmail:"",brandColor:"#0F3D9E"}}
+  team:{name:"Moinul Studio",plan:"Free workspace",seats:3,seatLimit:5,leadSharing:true,inviteCode:"",members:[{id:uid(),name:"Moinul Islam",role:"Owner"},{id:uid(),name:"Farhana Rahman",role:"Designer"},{id:uid(),name:"Daniel Osei",role:"Creator"}],offices:[{id:uid(),name:"Noakhali HQ",city:"Noakhali, Bangladesh"}],events:[{id:uid(),name:"Creator Meetup — Dhaka",when:"Next Friday"}],devices:[{id:uid(),name:"TapVibe NFC Card 01",status:"Ready"}],settings:{company:"Moinul Studio",website:"https://moinulstudio.xyz",supportEmail:"",brandColor:"#0F3D9E"}}
  };
 }
 let S;
@@ -133,13 +133,13 @@ async function pullLeads(announce){
  return added;
 }
 function greeting(){const h=new Date().getHours();return h<12?"Good morning":h<17?"Good afternoon":"Good evening"}
-function sourcePill(s){return s==="exchanged"?'<span class="pill green">Exchanged on my card</span>':s==="swap"?'<span class="pill">Card swap</span>':'<span class="pill amber">Scanned</span>'}
+function sourcePill(s){return s==="exchanged"?'<span class="ledger-tag green">Exchanged on my card</span>':s==="swap"?'<span class="ledger-tag">Card swap</span>':'<span class="ledger-tag amber">Scanned</span>'}
 function contactRow(c,full){
  return `<article class="contact"><div class="row"><div class="avatar" style="background:${avColor(c.name)}">${esc(initials(c.name))}</div>
  <div class="grow"><b class="ell" style="display:block">${esc(c.name)}</b><div class="mut small ell">${esc([c.title,c.company].filter(Boolean).join(" · ")||"—")}</div>
  <div class="mut small ell">${esc(c.email||c.phone||"")}</div></div>${sourcePill(c.source)}</div>
  ${c.note?`<p class="small" style="margin-top:11px;line-height:1.55">${esc(c.note)}</p>`:""}
- ${c.followUp?`<div style="margin-top:10px"><span class="pill amber">${icon("bell")} Follow up ${esc(c.followUp)}</span></div>`:""}
+ ${c.followUp?`<div style="margin-top:10px"><span class="ledger-tag amber">${icon("bell")} Follow up ${esc(c.followUp)}</span></div>`:""}
  ${full?`<div class="acts">${c.phone?`<a class="btn soft sm" href="tel:${esc(c.phone)}">${icon("phone")} Call</a>`:""}${c.email?`<a class="btn soft sm" href="mailto:${esc(c.email)}">${icon("mail")} Email</a>`:""}<button class="btn ghost sm" data-edit-contact="${c.id}">${icon("edit")} Edit</button><button class="btn danger sm" data-del-contact="${c.id}">${icon("trash")} Delete</button></div>`:""}
  </article>`;
 }
@@ -268,7 +268,7 @@ function contactsHTML(){
   <button class="btn ghost" id="addContact">${icon("plus")} Add Contact</button>
   <button class="btn ghost" id="exportCsv">${icon("download")} Export CSV</button>
  </div>
- <div class="row" style="margin-top:18px;flex-wrap:wrap"><div class="pills grow">
+ <div class="row" style="margin-top:18px;flex-wrap:wrap"><div class="ledger-tags grow">
   ${[["all","All Sources"],["exchanged","Exchanged on my card"],["swap","Card swaps"],["scanned","Scanned"]].map(([k,l])=>`<button data-filter="${k}" class="${contactFilter===k?"on":""}">${l}</button>`).join("")}
  </div>
  <div class="row" style="gap:10px"><div><b>Event Mode</b><div class="mut small">Fast capture at events</div></div>
@@ -318,10 +318,10 @@ function teamHTML(){
    <button class="btn" id="saveSettings">${icon("check")} Save settings</button></div>
  </div></section>
  <section class="section"><div class="grid g2">
-  ${sec("Members","users",t.members,"Add member","addMember",m=>`<div class="kv"><span><b>${esc(m.name)}</b></span><span class="pill">${esc(m.role)}</span></div>`)}
+  ${sec("Members","users",t.members,"Add member","addMember",m=>`<div class="kv"><span><b>${esc(m.name)}</b></span><span class="ledger-tag">${esc(m.role)}</span></div>`)}
   ${sec("Offices","office",t.offices,"Add office","addOffice",o=>`<div class="kv"><span><b>${esc(o.name)}</b></span><span class="mut">${esc(o.city)}</span></div>`)}
   ${sec("Events","cal",t.events,"Add event","addEvent",e=>`<div class="kv"><span><b>${esc(e.name)}</b></span><span class="mut">${esc(e.when)}</span></div>`)}
-  ${sec("Devices","device",t.devices,"Add device","addDevice",dv=>`<div class="kv"><span><b>${esc(dv.name)}</b></span><span class="pill green">${esc(dv.status)}</span></div>`)}
+  ${sec("Devices","device",t.devices,"Add device","addDevice",dv=>`<div class="kv"><span><b>${esc(dv.name)}</b></span><span class="ledger-tag green">${esc(dv.status)}</span></div>`)}
  </div></section>`;
 }
 function syncStatusText(c){
@@ -337,7 +337,7 @@ function designHTML(){
  <div class="design-layout"><div class="design-controls">
  <section class="section" style="margin-top:18px"><div class="sec-head"><h2>My Cards</h2>
  <div class="toolbar"><button class="btn soft sm" id="newCard">${icon("plus")} New card</button><button class="btn ghost sm" id="dupCard">${icon("copy")} Duplicate</button></div></div>
- <div class="pills">${S.cards.map(x=>`<button data-switch-card="${x.id}" class="${x.id===S.activeId?"on":""}">${x.photo?`<img class="pill-photo" src="${esc(x.photo)}" alt="">`:""}${esc(x.name)} · /c/${esc(x.username)}</button>`).join("")}</div></section>
+ <div class="ledger-tags">${S.cards.map(x=>`<button data-switch-card="${x.id}" class="${x.id===S.activeId?"on":""}">${x.photo?`<img class="ledger-tag-photo" src="${esc(x.photo)}" alt="">`:""}${esc(x.name)} · /c/${esc(x.username)}</button>`).join("")}</div></section>
  <section class="section"><div class="panel"><h3 style="margin-bottom:16px">Card details</h3>
    <div class="photo-edit">
     <div class="photo-preview">${c.photo?`<img src="${esc(c.photo)}" alt="Your profile photo">`:esc(initials(c.name))}</div>
@@ -521,7 +521,7 @@ function renderPublic(){
   bindPublic(merged);
  });
  $("#app").innerHTML=`<div class="pub-wrap">
-  <div class="pub-top"><a class="brand" href="/">${LOGO}<b>Tap<span>Vibe</span></b></a><a class="pill" href="/" style="background:rgba(255,255,255,.14);color:#fff">Get your own card</a></div>
+  <div class="pub-top"><a class="brand" href="/">${LOGO}<b>Tap<span>Vibe</span></b></a><a class="ledger-tag" href="/" style="background:rgba(255,255,255,.14);color:#fff">Get your own card</a></div>
   ${publicCardHTML(c,false)}
   <p class="pub-foot">No app needed — this card opens in any browser.<br>Made with <a href="/">TapVibe</a> · Your Card, One Tap Away.</p></div>`;
  bindPublic(c);

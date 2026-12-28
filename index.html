@@ -12,9 +12,9 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="TapVibe — Smart Digital Business Card">
 <meta property="og:description" content="Your card, one tap away. QR, NFC and link sharing with 12 templates, paper-card scanning and a contacts CRM.">
-<meta property="og:image" content="https://tapvibe.pages.dev/og-image.png">
-<meta property="og:url" content="https://tapvibe.pages.dev/">
-<link rel="canonical" href="https://tapvibe.pages.dev/">
+<meta property="og:image" content="https://tapvibe.moinulstudio.xyz/og-image.png">
+<meta property="og:url" content="https://tapvibe.moinulstudio.xyz/">
+<link rel="canonical" href="https://tapvibe.moinulstudio.xyz/">
 <meta name="robots" content="index, follow">
 <meta property="og:site_name" content="TapVibe">
 <meta property="og:image:width" content="1200">
@@ -23,14 +23,19 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="TapVibe — Smart Digital Business Card">
 <meta name="twitter:description" content="Your card, one tap away. QR, NFC and link sharing with 12 templates, paper-card scanning and a contacts CRM.">
-<meta name="twitter:image" content="https://tapvibe.pages.dev/og-image.png">
+<meta name="twitter:image" content="https://tapvibe.moinulstudio.xyz/og-image.png">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebApplication","name":"TapVibe","url":"https://tapvibe.pages.dev/","applicationCategory":"BusinessApplication","operatingSystem":"Web browser","description":"TapVibe is a free digital business card app: share by QR code, NFC tap or link, scan paper cards, manage contacts and follow up — no app needed for the person you meet.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Md. Moinul Islam"}}
+{"@context":"https://schema.org","@type":"WebApplication","name":"TapVibe","url":"https://tapvibe.moinulstudio.xyz/","applicationCategory":"BusinessApplication","operatingSystem":"Web browser","description":"TapVibe is a free digital business card app: share by QR code, NFC tap or link, scan paper cards, manage contacts and follow up — no app needed for the person you meet.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Md. Moinul Islam"}}
 </script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script>(function(){try{var s=localStorage.getItem('tapvibe-theme');var d=s?s:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=d;}catch(e){document.documentElement.dataset.theme='light';}})();</script>
 <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
 <div id="splash" aria-hidden="true"><div class="splash-logo" id="splashLogo"></div><div class="splash-name">Tap<span>Vibe</span></div><div class="splash-tag">Your Card, One Tap Away.</div></div>
+<button id="themeBtn" class="theme-fab" type="button" aria-label="Toggle light and dark mode">◐</button>
 <div id="app"><main style="max-width:760px;margin:0 auto;padding:48px 22px;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.65;color:#0b1f3f">
 <img src="/icons/icon-192.png" alt="TapVibe digital business card app icon" width="72" height="72">
 <h1>TapVibe — your digital business card, one tap away</h1>
@@ -55,5 +60,11 @@
 <input type="file" id="scanFile" accept="image/*" capture="environment" hidden>
 <script src="/qr-lib.js"></script>
 <script src="/app.js"></script>
+
+<script>
+(function(){var b=document.getElementById('themeBtn');function sync(){var d=document.documentElement.dataset.theme==='dark';b.setAttribute('aria-pressed',d?'true':'false');b.setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode');var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',d?'#050d1f':'#07142B');}
+sync();b.addEventListener('click',function(){var n=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=n;try{localStorage.setItem('tapvibe-theme',n);}catch(e){}sync();});
+if(matchMedia){var mq=matchMedia('(prefers-color-scheme: dark)');var f=function(e){try{if(!localStorage.getItem('tapvibe-theme')){document.documentElement.dataset.theme=e.matches?'dark':'light';sync();}}catch(err){}};if(mq.addEventListener)mq.addEventListener('change',f);}})();
+</script>
 </body>
 </html>
