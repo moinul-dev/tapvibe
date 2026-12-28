@@ -4,6 +4,8 @@
 
 Live demo: **https://tapvibe.moinulstudio.xyz** · Public card example: **https://tapvibe.moinulstudio.xyz/c/moinul**
 
+**Agent skill:** [TapVibe Card Pro on Agensi ($9)](https://www.agensi.io/skills/tapvibe-card-pro) — digital-card bio copy, QR sharing scripts and a follow-up plan for AI agents.
+
 TapVibe is a free, installable digital business card web app (PWA). Share your card by QR code, NFC tap or link — the person you meet needs no app; your card opens in any browser.
 
 ![TapVibe](og-image.png)
