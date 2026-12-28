@@ -269,3 +269,5 @@ h1{letter-spacing:-.035em}
  .design-preview .pacts svg{width:18px;height:18px}
  .design-controls .section{margin-top:26px}
 }
+/*mobile-fix-batch4: contact source pill wraps below instead of squeezing name*/
+@media(max-width:560px){.contact .row{flex-wrap:wrap}.contact .grow{flex:1 1 calc(100% - 70px)}.contact .pill{margin-left:66px}}
