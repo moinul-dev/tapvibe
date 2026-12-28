@@ -256,7 +256,8 @@ function homeHTML(){
   <button class="btn" id="scanBtn">${icon("scan")} Scan a Card</button></div></section>
  <section class="section"><div class="banner ${due.length?"warn":""}">${icon(due.length?"bell":"check")}<div>${due.length?`You have ${due.length} follow-up${due.length>1?"s":""} waiting — next: <b>${esc(due[0].name)}</b>, ${esc(due[0].followUp)}.`:"You're all caught up — no follow-ups waiting. Nice work."}</div></div></section>
  <section class="section"><div class="sec-head"><h2>Recent contacts</h2><button class="btn soft sm" data-go="contacts">View all ${S.contacts.length}</button></div>
- <div class="list">${recent.length?recent.map(x=>contactRow(x,false)).join(""):'<div class="panel empty">No contacts match that search yet.</div>'}</div></section>`;
+ <div class="list">${recent.length?recent.map(x=>contactRow(x,false)).join(""):'<div class="panel empty">No contacts match that search yet.</div>'}</div></section>
+ <p class="small" style="text-align:center;color:var(--mut);margin:18px 0 6px">Questions: <a href="mailto:hello@moinulstudio.xyz">hello@moinulstudio.xyz</a> · Built by <a href="https://moinulstudio.xyz" target="_blank" rel="noopener">Moinul Studio</a></p>`;
 }
 function contactsHTML(){
  const list=S.contacts.filter(c=>(contactFilter==="all"||c.source===contactFilter)&&(!contactQuery||(c.name+" "+c.email+" "+c.company).toLowerCase().includes(contactQuery.toLowerCase()))).sort((a,b)=>b.at-a.at);

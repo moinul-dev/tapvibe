@@ -15,8 +15,8 @@ const USERNAME_RE = /^[a-z0-9-]{2,40}$/;
 const LEAD_CAP = 200;
 
 const DEFAULT_CARDS = {
-  "moinul": {username:"moinul",name:"Moinul Islam",title:"Founder & Web Creator",company:"Moinul Studio",location:"Noakhali, Bangladesh",bio:"I build fast websites, web apps and browser tools for creators and small brands — demo first, then we build it together.",phone:"+8801618043931",email:"",whatsapp:"+8801618043931",website:"https://moinul-studio.pages.dev",template:"Classic",accent:"#0F3D9E",photo:"",socials:{facebook:"",instagram:"",linkedin:"",youtube:"",github:"https://github.com/moinul-dev",x:""}},
-  "moinul-events": {username:"moinul-events",name:"Moinul Islam",title:"Creator — Events Card",company:"TapVibe",location:"Dhaka, Bangladesh",bio:"Tap, scan or open the link — my details save straight to your phone. No app needed on your side.",phone:"+8801618043931",email:"",whatsapp:"+8801618043931",website:"https://tapvibe.pages.dev",template:"Aurora",accent:"#0E7C7B",photo:"",socials:{facebook:"",instagram:"",linkedin:"",youtube:"",github:"https://github.com/moinul-dev",x:""}}
+  "moinul": {username:"moinul",name:"Moinul Islam",title:"Founder & Web Creator",company:"Moinul Studio",location:"Noakhali, Bangladesh",bio:"I build fast websites, web apps and browser tools for creators and small brands — demo first, then we build it together.",phone:"+8801618043931",email:"",whatsapp:"+8801618043931",website:"https://moinulstudio.xyz",template:"Classic",accent:"#0F3D9E",photo:"",socials:{facebook:"",instagram:"",linkedin:"",youtube:"",github:"https://github.com/moinul-dev",x:""}},
+  "moinul-events": {username:"moinul-events",name:"Moinul Islam",title:"Creator — Events Card",company:"TapVibe",location:"Dhaka, Bangladesh",bio:"Tap, scan or open the link — my details save straight to your phone. No app needed on your side.",phone:"+8801618043931",email:"",whatsapp:"+8801618043931",website:"https://tapvibe.moinulstudio.xyz",template:"Aurora",accent:"#0E7C7B",photo:"",socials:{facebook:"",instagram:"",linkedin:"",youtube:"",github:"https://github.com/moinul-dev",x:""}}
 };
 
 function json(data, status = 200) {
@@ -171,6 +171,8 @@ async function handleApi(request, env, url) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/favicon.ico")
+      return Response.redirect(new URL("/icons/icon-192.png", url).toString(), 302);
     if (url.pathname.startsWith("/api/")) return handleApi(request, env, url);
     if (!env.ASSETS) return json({error: "Static assets are not bound in this deployment."}, 404);
     let res = await env.ASSETS.fetch(request);
@@ -180,6 +182,17 @@ export default {
     const headers = new Headers(res.headers);
     headers.set("x-content-type-options", "nosniff");
     headers.set("referrer-policy", "strict-origin-when-cross-origin");
+    headers.set("strict-transport-security", "max-age=31536000; includeSubDomains");
+    headers.set("x-frame-options", "SAMEORIGIN");
+    headers.set("cross-origin-opener-policy", "same-origin");
+    headers.set("permissions-policy", "camera=(self), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()");
+    headers.set("content-security-policy",
+      "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; " +
+      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
+      "font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; " +
+      "connect-src 'self' https://cdn.jsdelivr.net; worker-src 'self' blob: https://cdn.jsdelivr.net; " +
+      "object-src 'none'; base-uri 'self'; form-action 'self'; " +
+      "frame-ancestors 'self'; manifest-src 'self'; upgrade-insecure-requests");
     if (url.pathname === "/" || /\/(index\.html|app\.js|styles\.css|sw\.js)$/.test(url.pathname)) {
       headers.set("cache-control", "no-cache");
     }
